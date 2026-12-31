@@ -1,26 +1,52 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Invoice Studio — by Ayesha Qaisar</title><meta name="description" content="Create professional invoices in seconds. Free tool by Ayesha Qaisar, Professional Web Developer, Researcher and Mentor."><style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#F8EDE5;color:#1D2227}header{background:#172333;color:#fff;padding:28px 20px}h1{margin:0;font-size:32px}.sub{color:#E8CFC0;margin-top:8px}main{max-width:1100px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){main{grid-template-columns:1fr}}.card{background:#fff;border:1px solid #D9B8A5;border-radius:16px;padding:20px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px}button{background:#172333;color:#fff;border:0;padding:12px 18px;border-radius:10px;cursor:pointer;margin:8px 6px 0 0}button.alt{background:#D9B8A5;color:#172333}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}.total{font-size:22px;font-weight:800;text-align:right;margin-top:14px}@media print{header,.no-print{display:none}main{grid-template-columns:1fr}}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#F8EDE5;color:#1D2227}header{background:#172333;color:#fff;padding:28px 20px}h1{margin:0;font-size:32px}.sub{color:#E8CFC0;margin-top:8px}main{max-width:1150px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:850px){main{grid-template-columns:1fr}}.card{background:#fff;border:1px solid #D9B8A5;border-radius:16px;padding:20px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px}button{background:#172333;color:#fff;border:0;padding:12px 16px;border-radius:10px;cursor:pointer;margin:10px 6px 0 0}button.alt{background:#D9B8A5;color:#172333}.row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-top:8px}.row button{margin:0;padding:8px 10px}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}.total{font-size:22px;font-weight:800;text-align:right;margin-top:14px}.muted{color:#666;font-size:14px}@media print{header,.no-print{display:none}main{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>AI Invoice Studio</h1><p class="sub">Professional invoices in seconds — by Ayesha Qaisar, Professional Web Developer, Researcher and Mentor</p></header>
 <main>
 <section class="card no-print"><h2>Create Invoice</h2>
 <label>Your Business Name</label><input id="biz" value="Ayesha Tech Studio">
 <label>Client Name</label><input id="client" placeholder="Client name">
-<label>Service</label><input id="service" value="Full-Stack Website Development">
-<label>Amount</label><input id="amount" type="number" value="80000">
+<label>Items (service, quantity, rate)</label><div id="items"></div>
+<button class="alt" onclick="addItem()">+ Add Item</button>
 <label>Currency</label><select id="cur"><option>PKR</option><option>USD</option><option>EUR</option><option>GBP</option></select>
-<label>Tax %</label><input id="tax" type="number" value="0">
+<label>Tax %</label><input id="tax" type="number" min="0" value="0">
+<label>Discount %</label><input id="discount" type="number" min="0" max="100" value="0">
 <label>Due Date</label><input id="due" type="date">
 <button onclick="render()">Generate Invoice</button><button class="alt" onclick="window.print()">Print / Save PDF</button><button class="alt" onclick="shareWA()">Share on WhatsApp</button>
-<p>Need a custom version for your business? Contact: aychstx@gmail.com</p></section>
-<section class="card" id="preview"><h2>Invoice</h2><p id="meta"></p><table><tr><th>Service</th><th>Amount</th></tr><tr><td id="pService"></td><td id="pAmount"></td></tr><tr><td>Tax</td><td id="pTax"></td></tr></table><p class="total" id="pTotal"></p><p>Payment: EasyPaisa (official payment destination shared on confirmation). Thank you for your business.</p></section>
+<p class="muted">Need a custom version with your logo, client database and payment details? Contact: aychstx@gmail.com</p></section>
+<section class="card"><h2>Invoice</h2><p id="meta"></p><table><thead><tr><th>Service</th><th>Qty</th><th>Amount</th></tr></thead><tbody id="lines"></tbody></table><p id="summary" class="muted"></p><p class="total" id="pTotal"></p><p>Payment: EasyPaisa (official payment destination shared on confirmation). Thank you for your business.</p></section>
 </main>
 <script>
-const $=id=>document.getElementById(id);function fmt(n,c){return c+' '+Number(n).toLocaleString()}
-function render(){const a=+$('amount').value||0,t=a*(+$('tax').value||0)/100,c=$('cur').value;
-$('meta').innerHTML='<b>'+$('biz').value+'</b><br>Bill to: '+($('client').value||'Client')+'<br>Due: '+($('due').value||'On receipt')+'<br>Invoice #: INV-'+Date.now().toString().slice(-6);
-$('pService').textContent=$('service').value;$('pAmount').textContent=fmt(a,c);$('pTax').textContent=fmt(t,c);$('pTotal').textContent='Total: '+fmt(a+t,c);
-localStorage.setItem('invoice',JSON.stringify({biz:$('biz').value,client:$('client').value,service:$('service').value,amount:a}))}
-function shareWA(){render();window.open('https://wa.me/?text='+encodeURIComponent('Invoice from '+$('biz').value+': '+$('pTotal').textContent+' for '+$('service').value),'_blank')}
-render();
+const $=id=>document.getElementById(id);
+const fmt=(n,c)=>c+' '+Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+function addItem(name='Full-Stack Website Development',qty=1,rate=80000){
+ const row=document.createElement('div');row.className='row';
+ const a=document.createElement('input');a.value=name;a.placeholder='Service';
+ const b=document.createElement('input');b.type='number';b.min='0';b.value=qty;
+ const c=document.createElement('input');c.type='number';c.min='0';c.value=rate;
+ const x=document.createElement('button');x.textContent='×';x.className='alt';x.onclick=()=>{row.remove();render()};
+ [a,b,c].forEach(el=>el.oninput=render);row.append(a,b,c,x);$('items').append(row);render();
+}
+function render(){
+ const cur=$('cur').value;let subtotal=0;const lines=$('lines');lines.replaceChildren();
+ document.querySelectorAll('#items .row').forEach(row=>{
+  const [name,qty,rate]=row.querySelectorAll('input');const amount=(+qty.value||0)*(+rate.value||0);subtotal+=amount;
+  const tr=document.createElement('tr');
+  [name.value||'Service',qty.value||0,fmt(amount,cur)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
+  lines.append(tr);
+ });
+ const discount=subtotal*Math.min(100,Math.max(0,+$('discount').value||0))/100;
+ const tax=(subtotal-discount)*Math.max(0,+$('tax').value||0)/100;
+ const total=subtotal-discount+tax;
+ const meta=$('meta');meta.replaceChildren();
+ const biz=document.createElement('b');biz.textContent=$('biz').value||'Your Business';
+ meta.append(biz,document.createElement('br'),document.createTextNode('Bill to: '+($('client').value||'Client')),document.createElement('br'),document.createTextNode('Due: '+($('due').value||'On receipt')),document.createElement('br'),document.createTextNode('Invoice #: INV-'+new Date().toISOString().slice(0,10).replaceAll('-','')));
+ $('summary').textContent=`Subtotal: ${fmt(subtotal,cur)} · Discount: ${fmt(discount,cur)} · Tax: ${fmt(tax,cur)}`;
+ $('pTotal').textContent='Total: '+fmt(total,cur);
+ localStorage.setItem('invoice-studio',JSON.stringify({biz:$('biz').value,client:$('client').value,total,cur}));
+ return total;
+}
+function shareWA(){const total=render();window.open('https://wa.me/?text='+encodeURIComponent(`Invoice from ${$('biz').value}: ${$('pTotal').textContent}. Thank you.`),'_blank')}
+['biz','client','cur','tax','discount','due'].forEach(id=>$(id).oninput=render);
+addItem();
 </script></body></html>
