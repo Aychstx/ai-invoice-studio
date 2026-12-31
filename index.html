@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Invoice Studio — by Ayesha Qaisar</title><meta name="description" content="Create professional invoices in seconds. Free tool by Ayesha Qaisar, Professional Web Developer, Researcher and Mentor."><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#F8EDE5;color:#1D2227}header{background:#172333;color:#fff;padding:28px 20px}h1{margin:0;font-size:32px}.sub{color:#E8CFC0;margin-top:8px}main{max-width:1100px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){main{grid-template-columns:1fr}}.card{background:#fff;border:1px solid #D9B8A5;border-radius:16px;padding:20px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px}button{background:#172333;color:#fff;border:0;padding:12px 18px;border-radius:10px;cursor:pointer;margin:8px 6px 0 0}button.alt{background:#D9B8A5;color:#172333}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}.total{font-size:22px;font-weight:800;text-align:right;margin-top:14px}@media print{header,.no-print{display:none}main{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>AI Invoice Studio</h1><p class="sub">Professional invoices in seconds — by Ayesha Qaisar, Professional Web Developer, Researcher and Mentor</p></header>
+<main>
+<section class="card no-print"><h2>Create Invoice</h2>
+<label>Your Business Name</label><input id="biz" value="Ayesha Tech Studio">
+<label>Client Name</label><input id="client" placeholder="Client name">
+<label>Service</label><input id="service" value="Full-Stack Website Development">
+<label>Amount</label><input id="amount" type="number" value="80000">
+<label>Currency</label><select id="cur"><option>PKR</option><option>USD</option><option>EUR</option><option>GBP</option></select>
+<label>Tax %</label><input id="tax" type="number" value="0">
+<label>Due Date</label><input id="due" type="date">
+<button onclick="render()">Generate Invoice</button><button class="alt" onclick="window.print()">Print / Save PDF</button><button class="alt" onclick="shareWA()">Share on WhatsApp</button>
+<p>Need a custom version for your business? Contact: aychstx@gmail.com</p></section>
+<section class="card" id="preview"><h2>Invoice</h2><p id="meta"></p><table><tr><th>Service</th><th>Amount</th></tr><tr><td id="pService"></td><td id="pAmount"></td></tr><tr><td>Tax</td><td id="pTax"></td></tr></table><p class="total" id="pTotal"></p><p>Payment: EasyPaisa (official payment destination shared on confirmation). Thank you for your business.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);function fmt(n,c){return c+' '+Number(n).toLocaleString()}
+function render(){const a=+$('amount').value||0,t=a*(+$('tax').value||0)/100,c=$('cur').value;
+$('meta').innerHTML='<b>'+$('biz').value+'</b><br>Bill to: '+($('client').value||'Client')+'<br>Due: '+($('due').value||'On receipt')+'<br>Invoice #: INV-'+Date.now().toString().slice(-6);
+$('pService').textContent=$('service').value;$('pAmount').textContent=fmt(a,c);$('pTax').textContent=fmt(t,c);$('pTotal').textContent='Total: '+fmt(a+t,c);
+localStorage.setItem('invoice',JSON.stringify({biz:$('biz').value,client:$('client').value,service:$('service').value,amount:a}))}
+function shareWA(){render();window.open('https://wa.me/?text='+encodeURIComponent('Invoice from '+$('biz').value+': '+$('pTotal').textContent+' for '+$('service').value),'_blank')}
+render();
+</script></body></html>
